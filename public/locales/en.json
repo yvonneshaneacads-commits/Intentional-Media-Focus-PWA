@@ -1,0 +1,13 @@
+{
+  "common.appName": "Your App Name",
+  "nav.label": "Main navigation",
+  "nav.home": "Home",
+  "nav.skip": "Skip to main content",
+  "nav.language": "Language",
+  "home.hero.title": "Welcome to your blank app",
+  "home.hero.subtitle": "Make any App yours with ease.",
+  "seo.home.title": "Your App Name",
+  "seo.home.description": "Make any App yours with ease.",
+  "notFound.title": "Oops! Page not found",
+  "notFound.actions.backHome": "Return to Home"
+}

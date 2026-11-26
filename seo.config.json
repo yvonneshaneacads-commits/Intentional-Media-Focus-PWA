@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "site": {
+    "name": "Your App Name",
+    "default_title": "Your App Name",
+    "title_template": "%s | Your App Name",
+    "description": "Make any App yours with ease.",
+    "default_social_image": "https://coding-assets.oss-ap-southeast-1.aliyuncs.com/og-image.jpg",
+    "default_social_image_size": { "width": 1200, "height": 630 },
+    "logo": "/favicon.ico"
+  },
+  "indexing": "index",
+  "ai": {
+    "search": true,
+    "ai_input": true,
+    "ai_train": false,
+    "llms_txt": false
+  },
+  "route_overrides": {}
+}
