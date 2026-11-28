@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "site": {
-    "name": "Your App Name",
-    "default_title": "Your App Name",
-    "title_template": "%s | Your App Name",
-    "description": "Make any App yours with ease.",
-    "default_social_image": "https://coding-assets.oss-ap-southeast-1.aliyuncs.com/og-image.jpg",
-    "default_social_image_size": { "width": 1200, "height": 630 },
-    "logo": "/favicon.ico"
+    "name": "Deliberate",
+    "default_title": "Deliberate — watch on purpose",
+    "title_template": "%s | Deliberate",
+    "description": "A private, local-first vault for intentional viewing: curated channels, nested playlists, time-locked focus blocks and a growth companion.",
+    "default_social_image": "/icon-512.png",
+    "default_social_image_size": { "width": 512, "height": 512 },
+    "logo": "/icon-192.png"
   },
-  "indexing": "index",
+  "indexing": "noindex",
   "ai": {
-    "search": true,
-    "ai_input": true,
+    "search": false,
+    "ai_input": false,
     "ai_train": false,
     "llms_txt": false
   },

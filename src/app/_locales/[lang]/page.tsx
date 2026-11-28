@@ -1,13 +1,20 @@
-import { HomeContent, homeMetadata } from "@/components/home-content";
+import { HomeView } from "@/components/app/home/home-view";
+import { getT } from "@/i18n/server";
+import { buildPageMetadata } from "@/seo/metadata";
 
 type PageProps = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
-  return homeMetadata(lang, "src/app/[lang]/page.tsx");
+  const t = await getT(lang);
+  return buildPageMetadata({
+    routeId: "home",
+    lang,
+    defaults: { title: t("seo.home.title"), description: t("seo.home.description") },
+    file: "src/app/_locales/[lang]/page.tsx",
+  });
 }
 
-export default async function HomePage({ params }: PageProps) {
-  const { lang } = await params;
-  return <HomeContent lang={lang} />;
+export default function HomePage() {
+  return <HomeView />;
 }

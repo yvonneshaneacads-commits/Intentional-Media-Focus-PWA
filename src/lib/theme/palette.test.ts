@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  adjustPalette,
+  contrastRatio,
+  ensureContrast,
+  extractPaletteFromPixels,
+  hexToRgb,
+  hslToHex,
+  paletteCssVars,
+  relativeLuminance,
+  rgbToHex,
+  rgbToHsl,
+} from "./palette.ts";
+
+const lightPixels = Array.from({ length: 400 }, () => ({ r: 248, g: 236, b: 220 }));
+const neonPixels = [
+  ...Array.from({ length: 400 }, () => ({ r: 12, g: 14, b: 22 })),
+  ...Array.from({ length: 120 }, () => ({ r: 255, g: 60, b: 160 })),
+];
+
+test("colour conversions round-trip", () => {
+  assert.deepEqual(hexToRgb("#0b0d10"), { r: 11, g: 13, b: 16 });
+  assert.equal(rgbToHex({ r: 11, g: 13, b: 16 }), "#0b0d10");
+  const hsl = rgbToHsl({ r: 11, g: 13, b: 16 });
+  assert.ok(hsl.l < 0.1);
+  assert.match(hslToHex(160, 0.7, 0.5), /^#[0-9a-f]{6}$/);
+});
+
+test("luminance and contrast behave as expected", () => {
+  assert.ok(relativeLuminance("#ffffff") > 0.9);
+  assert.ok(relativeLuminance("#000000") < 0.01);
+  assert.ok(contrastRatio("#ffffff", "#000000") > 20);
+  assert.equal(ensureContrast("#eeeeee", "#fdfdfd", 4.5) !== "#eeeeee", true);
+  assert.ok(contrastRatio(ensureContrast("#eeeeee", "#fdfdfd", 4.5), "#fdfdfd") >= 4.5);
+});
+
+test("a pale icon yields a light theme with readable ink", () => {
+  const palette = extractPaletteFromPixels(lightPixels);
+  assert.equal(palette.isDark, false);
+  assert.ok(contrastRatio(palette.textPrimary, palette.bgMain) >= 7);
+  assert.ok(contrastRatio(palette.textMuted, palette.bgMain) >= 4.4);
+});
+
+test("a dark neon icon yields a dark theme and keeps its accent", () => {
+  const palette = extractPaletteFromPixels(neonPixels);
+  assert.equal(palette.isDark, true);
+  assert.ok(contrastRatio(palette.textPrimary, palette.bgMain) >= 7);
+  assert.notEqual(palette.accentPrimary.toLowerCase(), palette.bgMain.toLowerCase());
+});
+
+test("adjustments preserve accessible text", () => {
+  const palette = extractPaletteFromPixels(neonPixels);
+  const adjusted = adjustPalette(palette, { saturationMultiplier: 1.6, brightnessOffset: 0.06 });
+  assert.ok(contrastRatio(adjusted.textPrimary, adjusted.bgMain) >= 7);
+  assert.ok(contrastRatio(adjusted.textMuted, adjusted.bgMain) >= 4.4);
+});
+
+test("css variables expose shell and shadcn tokens", () => {
+  const palette = extractPaletteFromPixels(neonPixels);
+  const vars = paletteCssVars(palette);
+  assert.equal(vars["--app-bg"], palette.bgMain);
+  assert.match(vars["--background"], /^\d/);
+  assert.ok(vars["--ring"]);
+});

@@ -62,7 +62,23 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				app: {
+					bg: 'var(--app-bg)',
+					surface: 'var(--app-surface)',
+					elevated: 'var(--app-elevated)',
+					border: 'var(--app-border)',
+					accent: 'var(--app-accent)',
+					accent2: 'var(--app-accent-2)',
+					accentSoft: 'var(--app-accent-soft)',
+					accentLine: 'var(--app-accent-line)',
+					text: 'var(--app-text)',
+					muted: 'var(--app-muted)'
 				}
+			},
+			fontFamily: {
+				sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+				mono: ['var(--font-mono)', 'ui-monospace', 'monospace']
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

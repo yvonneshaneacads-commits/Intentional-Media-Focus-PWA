@@ -18,12 +18,24 @@ project-root/
   ├── src/
   │   ├── app/
   │   │   ├── (root)/        # Actual homepage and default-language pages at unprefixed URLs
+  │   │   │   ├── page.tsx   # Dashboard
+  │   │   │   ├── library/   # Playlist vault
+  │   │   │   ├── channels/  # Curated channel catalog
+  │   │   │   ├── schedule/  # Calendar, blocks and .ics export
+  │   │   │   └── profile/   # Profile, theme engine, backup, settings
   │   │   ├── _locales/     # Non-routable Next starter for explicitly requested additional languages
   │   │   ├── global-not-found.tsx  # Static 404.html or a real server HTTP 404
   │   │   ├── sitemap.ts     # Static entries() or bounded server publicSource enumeration
   │   │   ├── robots.ts      # Generated from seo.config.json
   │   │   └── globals.css    # Global styles and theme tokens
   │   ├── components/        # Reusable components; ui/ holds shadcn components; seo/ holds <JsonLd>
+  │   │   ├── app/           # App shell, nav, player, gates, views, widgets (Deliberate)
+  │   │   └── measurement/   # Optional user-owned GA4 head/client binding
+  │   ├── types/schema.ts    # Stored entities and AppState (localStorage `app_state_v1`)
+  │   ├── lib/store/         # External store + actions; storage/ holds the adapter, seed and migrations
+  │   ├── lib/schedule.ts    # Occurrence/window maths, locks and .ics
+  │   ├── lib/merit.ts       # XP/HP, streaks and character mood
+  │   ├── lib/theme/         # Canvas quantizer, contrast enforcement and CSS variables
   │   ├── enter/             # Enter platform components (analytics, preview instrumentation) — do not edit
   │   ├── hooks/             # Custom React hooks (client-only)
   │   ├── i18n/              # util.ts (manifest helpers; re-exported by config.ts), server.ts (getT), provider.tsx (client provider)
