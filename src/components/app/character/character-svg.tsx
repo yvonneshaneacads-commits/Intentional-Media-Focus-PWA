@@ -1,14 +1,38 @@
 "use client";
 
+import { useId } from "react";
 import type { CharacterMood } from "@/lib/merit";
+import { cn } from "@/lib/utils";
 
-const MOOD_STYLES: Record<CharacterMood, { aura: string; eye: string; mouth: string; accent: string }> = {
-  ascendant: { aura: "var(--app-accent)", eye: "var(--app-text)", mouth: "var(--app-accent)", accent: "var(--app-accent-2)" },
-  steady: { aura: "var(--app-accent-2)", eye: "var(--app-text)", mouth: "var(--app-muted)", accent: "var(--app-muted)" },
-  foggy: { aura: "#6b7280", eye: "var(--app-muted)", mouth: "var(--app-muted)", accent: "#7c6f64" },
+const MOOD_STYLES: Record<CharacterMood, { aura: string; eye: string; mouth: string; accent: string; blush: string }> = {
+  ascendant: {
+    aura: "var(--app-accent)",
+    eye: "var(--app-text)",
+    mouth: "var(--app-accent)",
+    accent: "var(--app-accent-2)",
+    blush: "var(--app-accent-2)",
+  },
+  steady: {
+    aura: "var(--app-accent-2)",
+    eye: "var(--app-text)",
+    mouth: "var(--app-muted)",
+    accent: "var(--app-muted)",
+    blush: "var(--app-accent-2)",
+  },
+  foggy: {
+    aura: "#7c8794",
+    eye: "var(--app-muted)",
+    mouth: "var(--app-muted)",
+    accent: "#8a9199",
+    blush: "var(--app-muted)",
+  },
 };
 
-/** A small orb-spirit companion: aura, posture and face change with your week. */
+/**
+ * The companion: a small round creature that floats, blinks and glows. Mood
+ * changes the face, aura, sparkles and float speed; reduced-motion users get
+ * the same illustration without the movement.
+ */
 export function CharacterSvg({
   mood,
   avatarUrl,
@@ -21,8 +45,14 @@ export function CharacterSvg({
   dimmed?: boolean;
 }) {
   const style = MOOD_STYLES[mood];
+  const rawId = useId();
+  const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const auraId = `companion-aura-${uid}`;
+  const bodyId = `companion-body-${uid}`;
+  const clipId = `companion-avatar-${uid}`;
+
+  const happy = mood === "ascendant";
   const sleepy = mood === "foggy";
-  const bright = mood === "ascendant";
 
   return (
     <svg
@@ -31,90 +61,138 @@ export function CharacterSvg({
       viewBox="0 0 200 200"
       role="img"
       aria-label={`Companion looking ${mood}`}
-      className={dimmed ? "opacity-70" : undefined}
+      className={cn(dimmed && "opacity-70", "overflow-visible")}
     >
       <defs>
-        <radialGradient id="companion-aura" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor={style.aura} stopOpacity={bright ? 0.45 : 0.22} />
-          <stop offset="70%" stopColor={style.aura} stopOpacity="0.06" />
+        <radialGradient id={auraId} cx="50%" cy="46%" r="55%">
+          <stop offset="0%" stopColor={style.aura} stopOpacity={happy ? 0.5 : 0.3} />
+          <stop offset="65%" stopColor={style.aura} stopOpacity="0.1" />
           <stop offset="100%" stopColor={style.aura} stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="companion-body" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={bodyId} x1="0.15" y1="0" x2="0.85" y2="1">
           <stop offset="0%" stopColor="var(--app-elevated)" />
           <stop offset="100%" stopColor="var(--app-surface)" />
         </linearGradient>
       </defs>
 
-      <circle cx="100" cy="100" r="96" fill="url(#companion-aura)" />
-      {bright && (
-        <>
-          <circle cx="42" cy="58" r="3" fill={style.accent} opacity="0.8" />
-          <circle cx="158" cy="70" r="2.4" fill={style.accent} opacity="0.65" />
-          <circle cx="150" cy="140" r="2.8" fill={style.aura} opacity="0.7" />
-        </>
-      )}
+      <circle cx="100" cy="104" r="94" fill={`url(#${auraId})`} className="companion-pulse" />
+      <ellipse cx="100" cy="183" rx="34" ry="5.5" fill="#000" opacity="0.22" className="companion-shadow" />
 
-      <ellipse cx="100" cy="176" rx="42" ry="7" fill="#000" opacity="0.28" />
+      <g className={cn("companion-float", sleepy && "companion-slow")}>
+        {/* little feet */}
+        <ellipse cx="82" cy="172" rx="12" ry="7" fill="var(--app-elevated)" stroke={style.aura} strokeOpacity="0.25" strokeWidth="2" />
+        <ellipse cx="118" cy="172" rx="12" ry="7" fill="var(--app-elevated)" stroke={style.aura} strokeOpacity="0.25" strokeWidth="2" />
 
-      <path
-        d={
-          sleepy
-            ? "M100 42c30 0 50 26 50 58 0 30-20 52-50 52s-50-22-50-52c0-32 20-58 50-58Z"
-            : "M100 36c32 0 52 28 52 62 0 32-22 56-52 56s-52-24-52-56c0-34 20-62 52-62Z"
-        }
-        fill="url(#companion-body)"
-        stroke={style.aura}
-        strokeOpacity={bright ? 0.55 : 0.3}
-        strokeWidth="2"
-      />
-
-      {avatarUrl ? (
-        <clipPath id="companion-avatar">
-          <circle cx="100" cy="92" r="30" />
-        </clipPath>
-      ) : null}
-      {avatarUrl ? (
-        <image
-          href={avatarUrl}
-          x="70"
-          y="62"
-          width="60"
-          height="60"
-          clipPath="url(#companion-avatar)"
-          preserveAspectRatio="xMidYMid slice"
+        {/* ears */}
+        <path
+          d="M66 88C52 70 52 52 60 46c10-7 22 6 28 24Z"
+          fill={`url(#${bodyId})`}
+          stroke={style.aura}
+          strokeOpacity="0.38"
+          strokeWidth="2"
         />
-      ) : (
-        <>
-          {sleepy ? (
-            <>
-              <path d="M74 88q10 7 20 0" stroke={style.eye} strokeWidth="3.4" fill="none" strokeLinecap="round" />
-              <path d="M106 88q10 7 20 0" stroke={style.eye} strokeWidth="3.4" fill="none" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <circle cx="82" cy="86" r={bright ? 5.4 : 4.6} fill={style.eye} />
-              <circle cx="118" cy="86" r={bright ? 5.4 : 4.6} fill={style.eye} />
-              {bright && (
+        <path
+          d="M134 88c14-18 14-36 6-42-10-7-22 6-28 24Z"
+          fill={`url(#${bodyId})`}
+          stroke={style.aura}
+          strokeOpacity="0.38"
+          strokeWidth="2"
+        />
+        <path d="M69 76c-7-13-7-20-3-22 6-2 12 8 15 18Z" fill={style.aura} opacity="0.22" />
+        <path d="M131 76c7-13 7-20 3-22-6-2-12 8-15 18Z" fill={style.aura} opacity="0.22" />
+
+        {/* arms */}
+        <ellipse cx="46" cy="136" rx="9" ry="12" fill={`url(#${bodyId})`} stroke={style.aura} strokeOpacity="0.32" strokeWidth="2" />
+        <ellipse cx="154" cy="136" rx="9" ry="12" fill={`url(#${bodyId})`} stroke={style.aura} strokeOpacity="0.32" strokeWidth="2" />
+
+        {/* body */}
+        <path
+          d="M100 62c37 0 57 26 57 57 0 34-26 54-57 54s-57-20-57-54c0-31 20-57 57-57Z"
+          fill={`url(#${bodyId})`}
+          stroke={style.aura}
+          strokeOpacity="0.36"
+          strokeWidth="2.5"
+        />
+
+        {/* hair tuft */}
+        <path
+          d="M100 62c1-13 9-19 18-18"
+          stroke={style.aura}
+          strokeOpacity="0.6"
+          strokeWidth="3"
+          fill="none"
+          strokeLinecap="round"
+        />
+
+        {avatarUrl ? (
+          <>
+            <circle cx="100" cy="114" r="40" fill="var(--app-surface)" stroke={style.aura} strokeOpacity="0.5" strokeWidth="3" />
+            <clipPath id={clipId}>
+              <circle cx="100" cy="114" r="36" />
+            </clipPath>
+            <image href={avatarUrl} x="64" y="78" width="72" height="72" clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid slice" />
+            <ellipse cx="68" cy="140" rx="7" ry="4.5" fill={style.blush} opacity="0.32" />
+            <ellipse cx="132" cy="140" rx="7" ry="4.5" fill={style.blush} opacity="0.32" />
+          </>
+        ) : (
+          <>
+            {/* blush */}
+            <ellipse cx="68" cy="129" rx="9" ry="5.5" fill={style.blush} opacity={sleepy ? 0.16 : 0.3} />
+            <ellipse cx="132" cy="129" rx="9" ry="5.5" fill={style.blush} opacity={sleepy ? 0.16 : 0.3} />
+
+            <g className="companion-blink">
+              {sleepy ? (
                 <>
-                  <circle cx="84" cy="84" r="1.6" fill="var(--app-bg)" />
-                  <circle cx="120" cy="84" r="1.6" fill="var(--app-bg)" />
+                  <path d="M70 112q9 8 18 0" stroke={style.eye} strokeWidth="3.4" fill="none" strokeLinecap="round" />
+                  <path d="M112 112q9 8 18 0" stroke={style.eye} strokeWidth="3.4" fill="none" strokeLinecap="round" />
+                </>
+              ) : (
+                <>
+                  <ellipse cx="79" cy="110" rx={happy ? 9 : 8.2} ry={happy ? 11 : 10.4} fill={style.eye} />
+                  <ellipse cx="121" cy="110" rx={happy ? 9 : 8.2} ry={happy ? 11 : 10.4} fill={style.eye} />
+                  <circle cx="82" cy="106" r={happy ? 3.2 : 2.8} fill="var(--app-bg)" opacity="0.9" />
+                  <circle cx="124" cy="106" r={happy ? 3.2 : 2.8} fill="var(--app-bg)" opacity="0.9" />
+                  <circle cx="76" cy="115" r="1.5" fill="var(--app-bg)" opacity="0.55" />
+                  <circle cx="118" cy="115" r="1.5" fill="var(--app-bg)" opacity="0.55" />
                 </>
               )}
-            </>
-          )}
-          {mood === "steady" && <path d="M88 112q12 7 24 0" stroke={style.mouth} strokeWidth="3" fill="none" strokeLinecap="round" />}
-          {bright && <path d="M86 108q14 16 28 0" stroke={style.mouth} strokeWidth="3.4" fill="none" strokeLinecap="round" />}
-          {sleepy && <path d="M88 116q6-6 12 0t12 0" stroke={style.mouth} strokeWidth="3" fill="none" strokeLinecap="round" />}
+            </g>
+
+            {happy && (
+              <>
+                <path d="M91 131q9 14 18 0" stroke={style.mouth} strokeWidth="3.6" fill="none" strokeLinecap="round" />
+                <ellipse cx="100" cy="137.5" rx="3.4" ry="2.2" fill={style.mouth} opacity="0.5" />
+              </>
+            )}
+            {mood === "steady" && (
+              <path d="M93 133q7 7 14 0" stroke={style.mouth} strokeWidth="3.2" fill="none" strokeLinecap="round" />
+            )}
+            {sleepy && (
+              <path d="M92 137q4-4 8 0t8 0" stroke={style.mouth} strokeWidth="3" fill="none" strokeLinecap="round" />
+            )}
+          </>
+        )}
+      </g>
+
+      {happy && (
+        <>
+          <g className="companion-spark" style={{ animationDelay: "0s" }}>
+            <path d="M164 56l2.6 6 6 2.6-6 2.6-2.6 6-2.6-6-6-2.6 6-2.6Z" fill={style.accent} />
+          </g>
+          <g className="companion-spark" style={{ animationDelay: "0.9s" }}>
+            <path d="M40 76l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z" fill={style.aura} opacity="0.8" />
+          </g>
+          <g className="companion-spark" style={{ animationDelay: "1.6s" }}>
+            <path d="M156 150l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4Z" fill={style.aura} opacity="0.6" />
+          </g>
         </>
       )}
 
-      {bright && (
-        <path d="M100 18l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill={style.accent} opacity="0.9" />
-      )}
       {sleepy && (
-        <g opacity="0.6">
-          <circle cx="140" cy="52" r="3" fill="var(--app-muted)" />
-          <circle cx="152" cy="44" r="2" fill="var(--app-muted)" />
+        <g opacity="0.55" className="companion-spark" style={{ animationDuration: "7s" }}>
+          <circle cx="152" cy="66" r="4" fill="var(--app-muted)" />
+          <circle cx="164" cy="54" r="2.6" fill="var(--app-muted)" />
+          <circle cx="170" cy="44" r="1.8" fill="var(--app-muted)" />
         </g>
       )}
     </svg>

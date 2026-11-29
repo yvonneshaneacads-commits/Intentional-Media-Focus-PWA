@@ -143,3 +143,64 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------- companion animation -------------------------- */
+
+@keyframes companion-float {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-6px) rotate(0.6deg); }
+}
+
+@keyframes companion-blink {
+  0%, 88%, 93%, 100% { transform: scaleY(1); }
+  90% { transform: scaleY(0.08); }
+}
+
+@keyframes companion-pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.72; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes companion-spark {
+  0%, 100% { transform: scale(0.82); opacity: 0.35; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes companion-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.22; }
+  50% { transform: scaleX(0.84); opacity: 0.12; }
+}
+
+.companion-float {
+  animation: companion-float 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+}
+
+.companion-slow {
+  animation-duration: 9.5s;
+}
+
+.companion-blink {
+  animation: companion-blink 6.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion-pulse {
+  animation: companion-pulse 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion-spark {
+  animation: companion-spark 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion-shadow {
+  animation: companion-shadow 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}

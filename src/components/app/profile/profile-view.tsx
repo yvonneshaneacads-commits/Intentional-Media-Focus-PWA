@@ -267,7 +267,7 @@ export function ProfileView() {
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-app-muted">
-              Your image becomes the companion avatar and notification badge, and its colours seed the theme. The fox stays the app mark.
+              Your image becomes the companion avatar and notification badge, and its colours seed the theme. The app mark itself stays as it is.
             </p>
           </div>
         </section>
@@ -426,7 +426,7 @@ export function ProfileView() {
                 />
               </div>
               <p className="mt-1 text-[10px] text-app-muted">
-                Any icon or banner you upload re-extracts the palette; the fox stays the app mark.
+                Any icon or banner you upload re-extracts the palette; the app mark stays as it is.
               </p>
             </div>
           </div>
