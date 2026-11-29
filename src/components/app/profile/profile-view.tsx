@@ -54,22 +54,34 @@ export function ProfileView() {
   const base = state.theme.extractedPalette;
   const palette = adjustPalette(base, state.theme.paletteAdjustments);
   const textContrast = contrastRatio(palette.textPrimary, palette.bgMain);
+  const themeImage = state.theme.customIconDataUrl ?? state.theme.customBannerDataUrl;
+  const themeImageLabel = state.theme.customIconDataUrl ? "icon" : "banner";
   const bytes = new Blob([JSON.stringify(state)]).size;
+
+  const applyImagePalette = async (dataUrl: string, label: string) => {
+    setBusy("palette");
+    try {
+      const extracted = await extractPaletteFromImage(dataUrl);
+      patchTheme({
+        extractedPalette: extracted,
+        paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0 },
+      });
+      toast.success(`Theme rebuilt from your ${label}.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "That image could not be read.");
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const applyIcon = async (file: File) => {
     setBusy("icon");
     try {
       const dataUrl = await toCompressedDataUrl(file, 512);
-      const extracted = await extractPaletteFromImage(dataUrl);
-      patchTheme({
-        customIconDataUrl: dataUrl,
-        extractedPalette: extracted,
-        paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0 },
-      });
-      toast.success("Icon applied. Palette extracted and contrast-checked.");
+      patchTheme({ customIconDataUrl: dataUrl });
+      await applyImagePalette(dataUrl, "icon");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "That image could not be used.");
-    } finally {
       setBusy(null);
     }
   };
@@ -79,10 +91,9 @@ export function ProfileView() {
     try {
       const dataUrl = await toCompressedDataUrl(file, 1024);
       patchTheme({ customBannerDataUrl: dataUrl });
-      toast.success("Banner updated.");
+      await applyImagePalette(dataUrl, "banner");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "That image could not be used.");
-    } finally {
       setBusy(null);
     }
   };
@@ -256,7 +267,7 @@ export function ProfileView() {
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-app-muted">
-              The icon becomes the header mark, companion avatar and notification badge. Its colours seed the theme.
+              Your image becomes the companion avatar and notification badge, and its colours seed the theme. The fox stays the app mark.
             </p>
           </div>
         </section>
@@ -267,13 +278,37 @@ export function ProfileView() {
             <div>
               <h2 className="eyebrow flex items-center gap-1.5"><Palette className="h-3.5 w-3.5" /> Theme</h2>
               <p className="mt-1 max-w-lg text-[11px] leading-relaxed text-app-muted">
-                Start from a preset, then set your own base and accent colours. Every token is rebuilt from those two colours and
-                text ink is contrast-checked, so a manual theme cannot produce unreadable copy.
+                The theme follows the image you upload: its dominant tone becomes the base, its strongest colour the accent, and
+                text ink is contrast-checked. You can still start from a preset or set colours yourself.
               </p>
             </div>
             <button type="button" onClick={resetTheme} className="flex items-center gap-1 text-[11px] text-app-muted hover:text-app-text">
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-app-border bg-app-bg p-2">
+            {themeImage ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={themeImage} alt="" className="h-10 w-10 rounded-lg border border-app-border object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium">Theme source: your {themeImageLabel}</p>
+                  <p className="text-[10px] text-app-muted">Uploads rebuild the theme automatically.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => themeImage && void applyImagePalette(themeImage, themeImageLabel)}
+                  className="rounded-full border border-app-accentLine px-2.5 py-1 text-[11px] text-app-accent"
+                >
+                  {busy === "palette" ? "Reading…" : "Use its colours"}
+                </button>
+              </>
+            ) : (
+              <p className="px-1 py-1 text-[11px] text-app-muted">
+                Upload an icon or banner above and the whole theme is rebuilt from that image.
+              </p>
+            )}
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -391,7 +426,7 @@ export function ProfileView() {
                 />
               </div>
               <p className="mt-1 text-[10px] text-app-muted">
-                Uploading a new icon re-extracts colours from it; pick a preset to override.
+                Any icon or banner you upload re-extracts the palette; the fox stays the app mark.
               </p>
             </div>
           </div>

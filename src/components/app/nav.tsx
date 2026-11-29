@@ -16,25 +16,18 @@ export const NAV_ITEMS = [
 ] as const;
 
 export function AppMark({ size = 28 }: { size?: number }) {
-  const state = useAppState();
-  if (state.theme.customIconDataUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={state.theme.customIconDataUrl}
-        alt=""
-        width={size}
-        height={size}
-        className="rounded-[30%] object-cover"
-        style={{ width: size, height: size }}
-      />
-    );
-  }
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
-      <rect width="32" height="32" rx="10" fill="var(--app-elevated)" />
-      <path d="M9 22c4.5 0 6.5-4 8-8.5" stroke="var(--app-accent)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <circle cx="22" cy="12" r="2.6" fill="var(--app-accent-2)" />
+      <rect width="32" height="32" rx="9" fill="var(--app-elevated)" />
+      <path d="M4.4 4.6 15.8 9.2 12 16.9Z" fill="#f3a161" />
+      <path d="M27.6 4.6 16.2 9.2 20 16.9Z" fill="#f3a161" />
+      <path d="M9.1 7.1 15 9.4 12.6 14.2Z" fill="#2a1a12" />
+      <path d="M22.9 7.1 17 9.4 19.4 14.2Z" fill="#2a1a12" />
+      <path d="M16 8.2c5.4 0 8.7 3.6 8.7 8.2 0 4.5-4 8.2-8.7 10.9-4.7-2.7-8.7-6.4-8.7-10.9 0-4.6 3.3-8.2 8.7-8.2Z" fill="#f3a161" />
+      <path d="M16 17.6c2.6 0 4.4 1.9 4.4 4 0 2.4-2.3 4.2-4.4 5.3-2.1-1.1-4.4-2.9-4.4-5.3 0-2.1 1.8-4 4.4-4Z" fill="#fdf3e7" />
+      <circle cx="12.9" cy="14.6" r="1.35" fill="#0b0d10" />
+      <circle cx="19.1" cy="14.6" r="1.35" fill="#0b0d10" />
+      <path d="M16 20.6l1.8 1.7-1.8 1.9-1.8-1.9Z" fill="#0b0d10" />
     </svg>
   );
 }
