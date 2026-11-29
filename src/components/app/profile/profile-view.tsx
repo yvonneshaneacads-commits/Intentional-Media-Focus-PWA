@@ -267,7 +267,7 @@ export function ProfileView() {
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-app-muted">
-              Your image becomes the companion avatar and notification badge, and its colours seed the theme. The app mark itself stays as it is.
+              Your image is pinned to the companion and used as its notification badge, and its colours seed the theme. The app mark itself stays as it is.
             </p>
           </div>
         </section>

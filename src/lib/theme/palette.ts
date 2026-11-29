@@ -328,6 +328,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   preset("ink", "Deep Ink", "Dark · mint", { background: "#0b0d10", accent: "#4ade9a", secondary: "#f2b95c", isDark: true }),
   preset("parchment", "Parchment", "Light · amber", { background: "#f4efe4", accent: "#b45309", secondary: "#0f766e", isDark: false }),
   preset("slate", "Slate & Sky", "Light · blue", { background: "#eef2f7", accent: "#2563eb", secondary: "#7c3aed", isDark: false }),
+  preset("paper", "Paper & Ink", "Light · navy + coral", { background: "#fbf3e6", accent: "#2f3a56", secondary: "#e2725b", isDark: false }),
   preset("plum", "Plum Noir", "Dark · violet", { background: "#150f1d", accent: "#c084fc", secondary: "#f0abfc", isDark: true }),
   preset("forest", "Forest", "Dark · teal", { background: "#0b1712", accent: "#5eead4", secondary: "#facc15", isDark: true }),
   preset("midnight", "Midnight Amber", "Dark · amber", { background: "#0c1220", accent: "#fbbf24", secondary: "#60a5fa", isDark: true }),
