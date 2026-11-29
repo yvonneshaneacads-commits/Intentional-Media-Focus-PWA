@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, Download, ImagePlus, RotateCcw, ShieldCheck, Smartphone, Trash2, Upload, Volume2 } from "lucide-react";
+import { Bell, Check, Download, ImagePlus, Palette, RotateCcw, ShieldCheck, Smartphone, Trash2, Upload, Volume2 } from "lucide-react";
 import { useAppState } from "@/hooks/use-app-state";
 import { PageHeader } from "@/components/app/ui-kit";
 import { CharacterSvg } from "@/components/app/character/character-svg";
@@ -18,10 +18,19 @@ import {
   renameCharacter,
   resetTheme,
 } from "@/lib/store/actions";
-import { adjustPalette, extractPaletteFromImage, toCompressedDataUrl, paletteCssVars } from "@/lib/theme/palette";
+import {
+  THEME_PRESETS,
+  adjustPalette,
+  contrastRatio,
+  derivePalette,
+  extractPaletteFromImage,
+  relativeLuminance,
+  toCompressedDataUrl,
+} from "@/lib/theme/palette";
 import { downloadTextFile } from "@/lib/schedule";
 import { promptInstall } from "@/components/app/pwa-register";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const field = "w-full rounded-lg border border-app-border bg-app-bg px-2.5 py-2 text-sm text-app-text outline-none focus:border-app-accentLine";
@@ -42,8 +51,9 @@ export function ProfileView() {
   const importInput = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const palette = adjustPalette(state.theme.extractedPalette, state.theme.paletteAdjustments);
-  const vars = paletteCssVars(palette);
+  const base = state.theme.extractedPalette;
+  const palette = adjustPalette(base, state.theme.paletteAdjustments);
+  const textContrast = contrastRatio(palette.textPrimary, palette.bgMain);
   const bytes = new Blob([JSON.stringify(state)]).size;
 
   const applyIcon = async (file: File) => {
@@ -252,15 +262,141 @@ export function ProfileView() {
         </section>
 
         {/* -------------------------------- theme -------------------------------- */}
-        <section className="surface-card rounded-3xl p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="eyebrow">Theme from your icon</h2>
+        <section id="theme" className="surface-card scroll-mt-20 rounded-3xl p-4 md:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="eyebrow flex items-center gap-1.5"><Palette className="h-3.5 w-3.5" /> Theme</h2>
+              <p className="mt-1 max-w-lg text-[11px] leading-relaxed text-app-muted">
+                Start from a preset, then set your own base and accent colours. Every token is rebuilt from those two colours and
+                text ink is contrast-checked, so a manual theme cannot produce unreadable copy.
+              </p>
+            </div>
             <button type="button" onClick={resetTheme} className="flex items-center gap-1 text-[11px] text-app-muted hover:text-app-text">
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {THEME_PRESETS.map((preset) => {
+              const active =
+                base.bgMain.toLowerCase() === preset.palette.bgMain.toLowerCase() &&
+                base.accentPrimary.toLowerCase() === preset.palette.accentPrimary.toLowerCase();
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    patchTheme({
+                      extractedPalette: preset.palette,
+                      paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0 },
+                    })
+                  }
+                  className={cn(
+                    "rounded-xl border p-2 text-left transition-colors",
+                    active ? "border-app-accentLine bg-app-accentSoft" : "border-app-border hover:border-app-accentLine",
+                  )}
+                >
+                  <span className="flex h-9 overflow-hidden rounded-lg border border-app-border">
+                    <span className="w-1/3" style={{ background: preset.palette.bgMain }} />
+                    <span className="w-1/3" style={{ background: preset.palette.bgSurface }} />
+                    <span className="w-1/3" style={{ background: preset.palette.accentPrimary }} />
+                  </span>
+                  <span className="mt-1.5 flex items-center justify-between">
+                    <span className="text-[11px] font-medium">{preset.name}</span>
+                    {active && <Check className="h-3 w-3 text-app-accent" />}
+                  </span>
+                  <span className="block text-[10px] text-app-muted">{preset.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className={label}>Mode</span>
+              <div className="mt-1 flex gap-1 rounded-xl border border-app-border p-1">
+                {([false, true] as const).map((dark) => (
+                  <button
+                    key={String(dark)}
+                    type="button"
+                    aria-pressed={base.isDark === dark}
+                    onClick={() =>
+                      patchTheme({
+                        extractedPalette: derivePalette({
+                          background: base.bgMain,
+                          accent: base.accentPrimary,
+                          secondary: base.accentSecondary,
+                          isDark: dark,
+                        }),
+                      })
+                    }
+                    className={cn(
+                      "flex-1 rounded-lg px-2 py-1.5 text-[11px]",
+                      base.isDark === dark ? "bg-app-accentSoft text-app-accent" : "text-app-muted",
+                    )}
+                  >
+                    {dark ? "Dark" : "Light"}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-[10px] text-app-muted">Switching mode rebuilds the surfaces from the same base colour.</p>
+            </div>
+
+            <div>
+              <span className={label}>Your colours</span>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                <ColorField
+                  caption="Base"
+                  value={base.bgMain}
+                  onChange={(value) =>
+                    patchTheme({
+                      extractedPalette: derivePalette({
+                        background: value,
+                        accent: base.accentPrimary,
+                        secondary: base.accentSecondary,
+                        // A light base means a light theme; the mode switch stays available.
+                        isDark: relativeLuminance(value) < 0.5,
+                      }),
+                    })
+                  }
+                />
+                <ColorField
+                  caption="Accent"
+                  value={base.accentPrimary}
+                  onChange={(value) =>
+                    patchTheme({
+                      extractedPalette: derivePalette({
+                        background: base.bgMain,
+                        accent: value,
+                        secondary: base.accentSecondary,
+                        isDark: base.isDark,
+                      }),
+                    })
+                  }
+                />
+                <ColorField
+                  caption="Second"
+                  value={base.accentSecondary}
+                  onChange={(value) =>
+                    patchTheme({
+                      extractedPalette: derivePalette({
+                        background: base.bgMain,
+                        accent: base.accentPrimary,
+                        secondary: value,
+                        isDark: base.isDark,
+                      }),
+                    })
+                  }
+                />
+              </div>
+              <p className="mt-1 text-[10px] text-app-muted">
+                Uploading a new icon re-extracts colours from it; pick a preset to override.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-1.5">
             {(["bgMain", "bgSurface", "bgElevated", "accentPrimary", "accentSecondary", "textPrimary"] as const).map((key) => (
               <div key={key} className="rounded-lg border border-app-border p-1">
                 <div className="h-10 rounded" style={{ background: palette[key] }} />
@@ -303,9 +439,9 @@ export function ProfileView() {
           </div>
 
           <div className="mt-3 flex items-center justify-between rounded-xl border border-app-border px-3 py-2 text-[11px]">
-            <span className="text-app-muted">Text contrast on background</span>
-            <span className="font-mono text-app-text" style={{ color: vars["--app-text"] }}>
-              {palette.isDark ? "light ink" : "dark ink"}
+            <span className="text-app-muted">Body text contrast</span>
+            <span className={cn("font-mono", textContrast >= 4.5 ? "text-app-accent" : "text-red-500")}>
+              {textContrast.toFixed(1)}:1 · {textContrast >= 7 ? "AAA" : textContrast >= 4.5 ? "AA" : "too low"}
             </span>
           </div>
         </section>
@@ -344,7 +480,7 @@ export function ProfileView() {
         </section>
 
         {/* ----------------------------- audio mode ------------------------------ */}
-        <section className="surface-card rounded-3xl p-4 md:col-span-2">
+        <section className="surface-card rounded-3xl p-4">
           <div className="flex items-center justify-between">
             <h2 className="eyebrow flex items-center gap-1.5"><Volume2 className="h-3.5 w-3.5" /> Screen-off audio instances</h2>
             <span className="text-[11px] text-app-muted">Tried in order</span>
@@ -368,7 +504,7 @@ export function ProfileView() {
                 <button
                   type="button"
                   onClick={() => patchSettings({ audioEndpoints: state.settings.audioEndpoints.filter((_, position) => position !== index) })}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-300"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-500"
                   aria-label="Remove endpoint"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -433,17 +569,17 @@ export function ProfileView() {
               Load demo vault
             </Button>
             {confirmClear ? (
-              <span className="flex items-center gap-2 rounded-full border border-red-400/30 bg-red-400/10 px-2 py-1 text-[11px] text-red-200">
+              <span className="flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-500">
                 Delete everything?
-                <button type="button" className="rounded-full bg-red-400/20 px-2 py-0.5" onClick={() => { clearAllData(); setConfirmClear(false); toast.success("Vault cleared."); }}>
+                <button type="button" className="rounded-full bg-red-500/15 px-2 py-0.5" onClick={() => { clearAllData(); setConfirmClear(false); toast.success("Vault cleared."); }}>
                   Yes, clear
                 </button>
-                <button type="button" className="rounded-full border border-red-400/30 px-2 py-0.5" onClick={() => setConfirmClear(false)}>
+                <button type="button" className="rounded-full border border-red-500/30 px-2 py-0.5" onClick={() => setConfirmClear(false)}>
                   Cancel
                 </button>
               </span>
             ) : (
-              <Button size="sm" variant="outline" className="border-red-400/30 bg-transparent text-red-200" onClick={() => setConfirmClear(true)}>
+              <Button size="sm" variant="outline" className="border-red-500/30 bg-transparent text-red-500" onClick={() => setConfirmClear(true)}>
                 Clear vault
               </Button>
             )}
@@ -458,5 +594,23 @@ export function ProfileView() {
         </section>
       </div>
     </div>
+  );
+}
+
+function ColorField({ caption, value, onChange }: { caption: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="block space-y-1">
+      <span className="text-[10px] uppercase tracking-wider text-app-muted">{caption}</span>
+      <span className="flex items-center gap-1.5 rounded-lg border border-app-border bg-app-bg p-1">
+        <input
+          type="color"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-7 w-7 shrink-0 cursor-pointer rounded border-0 bg-transparent"
+          aria-label={`${caption} colour`}
+        />
+        <span className="truncate font-mono text-[9px] text-app-muted">{value}</span>
+      </span>
+    </label>
   );
 }

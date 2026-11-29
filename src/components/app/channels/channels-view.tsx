@@ -83,7 +83,7 @@ export function ChannelsView() {
         title="Channels"
         description="Only the creators you chose, with your own notes. No home feed, no recommendations, no comments."
         actions={
-          <button type="button" onClick={() => setAddOpen(true)} className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-black">
+          <button type="button" onClick={() => setAddOpen(true)} className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-app-accentInk">
             <UserPlus className="h-3.5 w-3.5" /> Add channel
           </button>
         }
@@ -175,7 +175,7 @@ export function ChannelsView() {
                       updateChannel(active.id, { customBio: note, lastVisitedAt: new Date().toISOString() });
                       toast.success("Note saved.");
                     }}
-                    className="rounded-full bg-app-accent px-3 py-1 text-[11px] font-medium text-black"
+                    className="rounded-full bg-app-accent px-3 py-1 text-[11px] font-medium text-app-accentInk"
                   >
                     Save note
                   </button>
@@ -280,7 +280,7 @@ export function ChannelsView() {
                     setActiveId(null);
                     toast.success("Channel removed from the catalog.");
                   }}
-                  className="text-[11px] text-red-300"
+                  className="text-[11px] text-red-500"
                 >
                   Remove channel
                 </button>

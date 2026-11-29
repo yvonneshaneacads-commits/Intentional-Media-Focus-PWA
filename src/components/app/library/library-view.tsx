@@ -79,7 +79,7 @@ export function LibraryView() {
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-black"
+              className="rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-app-accentInk"
             >
               Add video
             </button>
@@ -186,7 +186,7 @@ export function LibraryView() {
                       type="button"
                       onClick={() => setConfirmDelete(activeFolder.id)}
                       aria-label="Delete folder"
-                      className="grid h-8 w-8 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-300"
+                      className="grid h-8 w-8 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-500"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -196,13 +196,13 @@ export function LibraryView() {
             </div>
 
             {confirmDelete && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-[11px] text-red-200">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] text-red-500">
                 Deleting the folder keeps its videos (moved to Unfiled) but removes its blocks.
                 <span className="flex gap-2">
-                  <button type="button" className="rounded-full bg-red-400/20 px-2.5 py-1" onClick={() => { deleteFolder(confirmDelete); setConfirmDelete(null); setSelectedFolder(null); }}>
+                  <button type="button" className="rounded-full bg-red-500/15 px-2.5 py-1" onClick={() => { deleteFolder(confirmDelete); setConfirmDelete(null); setSelectedFolder(null); }}>
                     Delete
                   </button>
-                  <button type="button" className="rounded-full border border-red-400/30 px-2.5 py-1" onClick={() => setConfirmDelete(null)}>Cancel</button>
+                  <button type="button" className="rounded-full border border-red-500/30 px-2.5 py-1" onClick={() => setConfirmDelete(null)}>Cancel</button>
                 </span>
               </div>
             )}
@@ -233,7 +233,7 @@ export function LibraryView() {
                   title={state.media.length === 0 ? "Your vault is empty" : "Nothing matches these filters"}
                   description={state.media.length === 0 ? "Paste a YouTube link — the app stores only the id, so your notes and ordering stay yours." : "Loosen a filter or add an item to this folder."}
                   action={
-                    <button type="button" onClick={() => setAddOpen(true)} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-black">
+                    <button type="button" onClick={() => setAddOpen(true)} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-app-accentInk">
                       Add a video
                     </button>
                   }
@@ -269,7 +269,7 @@ export function LibraryView() {
             <strong className="font-mono">{selected.length}</strong> selected
             <span className="ml-1 text-app-muted">from any folder</span>
           </span>
-          <button type="button" onClick={playQueue} className="flex items-center gap-1 rounded-full bg-app-accent px-3 py-1.5 text-[11px] font-medium text-black">
+          <button type="button" onClick={playQueue} className="flex items-center gap-1 rounded-full bg-app-accent px-3 py-1.5 text-[11px] font-medium text-app-accentInk">
             <Play className="h-3 w-3" fill="currentColor" /> Play queue
           </button>
         </div>

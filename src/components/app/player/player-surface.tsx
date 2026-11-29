@@ -87,7 +87,7 @@ export function PlayerSurface() {
               type="button"
               onClick={player.toggle}
               aria-label={player.isPlaying ? "Pause" : "Play"}
-              className="grid h-10 w-10 place-items-center rounded-full bg-app-accent text-black"
+              className="grid h-10 w-10 place-items-center rounded-full bg-app-accent text-app-accentInk"
             >
               {player.isPlaying ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="ml-0.5 h-4 w-4" fill="currentColor" />}
             </button>
@@ -199,7 +199,7 @@ export function PlayerSurface() {
                   type="button"
                   onClick={player.toggle}
                   aria-label={player.isPlaying ? "Pause" : "Play"}
-                  className="grid h-16 w-16 place-items-center rounded-full bg-app-accent text-black shadow-lg"
+                  className="grid h-16 w-16 place-items-center rounded-full bg-app-accent text-app-accentInk shadow-lg"
                 >
                   {player.isPlaying ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-1 h-6 w-6" fill="currentColor" />}
                 </button>

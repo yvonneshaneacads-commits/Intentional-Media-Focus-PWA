@@ -14,7 +14,7 @@ Everything runs in the browser. There is no account, no server and no API key to
 - **Schedule** — daily timeline (04:00–23:00), weekly grid and monthly overview; one-off or weekly blocks with a focus objective, reminder lead time and `.ics` export.
 - **Player** — `youtube-nocookie` embed with no feed/suggestions/comments, custom controls, single-video and queue loops, shuffle, speed presets, sleep timer, Media Session lock-screen controls and a best-effort screen-off audio mode.
 - **Merit system** — growth/neutral/junk watch minutes drive XP, HP, attributes and streaks; scheduled completions award +50 XP when you watch 80% in-window.
-- **Theme engine** — upload an icon; it is resized, stored as a data URL and colour-clustered into an accessible palette (WCAG contrast enforced), with saturation/brightness sliders and a reset.
+- **Theme engine** — six presets (light and dark), an explicit light/dark mode switch, and your own base, accent and second-accent colours. Every token is derived from those colours with contrast-checked ink (WCAG AA/AAA is shown live), plus saturation/brightness sliders and a reset. Uploading an icon also resizes it, stores it as a data URL and re-extracts a palette from it.
 - **PWA** — web manifest, maskable icons, offline shell via a service worker registered relative to its own scope, plus install guidance.
 
 ## Local development

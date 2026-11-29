@@ -9,6 +9,8 @@ import {
   hslToHex,
   paletteCssVars,
   relativeLuminance,
+  THEME_PRESETS,
+  derivePalette,
   rgbToHex,
   rgbToHsl,
 } from "./palette.ts";
@@ -62,4 +64,41 @@ test("css variables expose shell and shadcn tokens", () => {
   assert.equal(vars["--app-bg"], palette.bgMain);
   assert.match(vars["--background"], /^\d/);
   assert.ok(vars["--ring"]);
+  assert.ok(vars["--app-accent-ink"]);
+});
+
+test("every shipped preset keeps text readable", () => {
+  for (const preset of THEME_PRESETS) {
+    const { palette } = preset;
+    assert.ok(contrastRatio(palette.textPrimary, palette.bgMain) >= 7, `${preset.id} body text`);
+    assert.ok(contrastRatio(palette.textMuted, palette.bgMain) >= 4.4, `${preset.id} muted text`);
+    assert.ok(contrastRatio(palette.accentPrimary, palette.bgMain) >= 3, `${preset.id} accent`);
+    assert.notEqual(palette.bgMain.toLowerCase(), palette.bgSurface.toLowerCase());
+  }
+});
+
+test("custom base and accent colours derive a complete palette", () => {
+  const light = derivePalette({ background: "#fdf6ec", accent: "#c2410c", isDark: false });
+  assert.equal(light.isDark, false);
+  assert.ok(relativeLuminance(light.bgMain) > 0.75);
+  assert.ok(contrastRatio(light.textPrimary, light.bgMain) >= 7);
+
+  const dark = derivePalette({ background: "#0b1a2a", accent: "#38bdf8", isDark: true });
+  assert.equal(dark.isDark, true);
+  assert.ok(relativeLuminance(dark.bgMain) < 0.08);
+  assert.ok(contrastRatio(dark.textMuted, dark.bgMain) >= 4.4);
+  assert.ok(rgbToHsl(hexToRgb(dark.accentPrimary)).s > 0.5);
+});
+
+test("switching mode from one base colour stays readable", () => {
+  const base = derivePalette({ background: "#1b1b2f", accent: "#f472b6", isDark: true });
+  const flipped = derivePalette({
+    background: base.bgMain,
+    accent: base.accentPrimary,
+    secondary: base.accentSecondary,
+    isDark: false,
+  });
+  assert.equal(flipped.isDark, false);
+  assert.ok(contrastRatio(flipped.textPrimary, flipped.bgMain) >= 7);
+  assert.ok(contrastRatio(flipped.accentPrimary, flipped.bgMain) >= 3);
 });

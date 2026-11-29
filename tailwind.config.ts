@@ -69,6 +69,7 @@ export default {
 					elevated: 'var(--app-elevated)',
 					border: 'var(--app-border)',
 					accent: 'var(--app-accent)',
+					accentInk: 'var(--app-accent-ink)',
 					accent2: 'var(--app-accent-2)',
 					accentSoft: 'var(--app-accent-soft)',
 					accentLine: 'var(--app-accent-line)',

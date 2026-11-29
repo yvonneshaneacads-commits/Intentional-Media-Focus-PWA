@@ -80,7 +80,7 @@ export function ScheduleView() {
         actions={
           <>
             <CompanionChip className="hidden sm:flex" />
-            <button type="button" onClick={() => setDialogOpen(true)} className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-black">
+            <button type="button" onClick={() => setDialogOpen(true)} className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-app-accentInk">
               <Plus className="h-3.5 w-3.5" /> New block
             </button>
           </>
@@ -148,7 +148,7 @@ export function ScheduleView() {
           <EmptyState
             title="Nothing scheduled for this day"
             description="A block takes one video or a whole folder, a focus objective, and a reminder lead time."
-            action={<button type="button" onClick={() => setDialogOpen(true)} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-black">Schedule a block</button>}
+            action={<button type="button" onClick={() => setDialogOpen(true)} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-app-accentInk">Schedule a block</button>}
           />
         ) : (
           <ul className="space-y-2">
@@ -176,7 +176,7 @@ export function ScheduleView() {
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       {open && !completed && (
-                        <button type="button" onClick={() => startBlock(block)} className="flex items-center gap-1 rounded-full bg-app-accent px-2.5 py-1.5 text-[11px] font-medium text-black">
+                        <button type="button" onClick={() => startBlock(block)} className="flex items-center gap-1 rounded-full bg-app-accent px-2.5 py-1.5 text-[11px] font-medium text-app-accentInk">
                           <Play className="h-3 w-3" fill="currentColor" /> Start
                         </button>
                       )}
@@ -207,7 +207,7 @@ export function ScheduleView() {
                           deleteBlock(block.id);
                           toast.success("Block removed. Its target is free again.");
                         }}
-                        className="grid h-8 w-8 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-300"
+                        className="grid h-8 w-8 place-items-center rounded-full border border-app-border text-app-muted hover:text-red-500"
                         aria-label="Delete block"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

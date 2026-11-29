@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LayoutGrid, Plus, Sparkles } from "lucide-react";
+import { LayoutGrid, Palette, Plus, Sparkles } from "lucide-react";
 import { useAppState } from "@/hooks/use-app-state";
 import { useMounted, useNow } from "@/hooks/use-clock";
 import { useCharacterSummary } from "@/components/app/character/use-character";
@@ -57,7 +57,7 @@ export function HomeView() {
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-black"
+              className="flex items-center gap-1.5 rounded-full bg-app-accent px-3.5 py-2 text-xs font-medium text-app-accentInk"
             >
               <Plus className="h-3.5 w-3.5" /> Add a video
             </button>
@@ -73,13 +73,21 @@ export function HomeView() {
 
       <div className="flex items-center justify-between">
         <p className="eyebrow">Dashboard</p>
-        <button
-          type="button"
-          onClick={() => setEditing((value) => !value)}
-          className="flex items-center gap-1.5 rounded-full border border-app-border px-3 py-1.5 text-[11px] text-app-muted hover:text-app-text"
-        >
-          <LayoutGrid className="h-3.5 w-3.5" /> {editing ? "Close layout" : "Edit layout"}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/profile#theme"
+            className="flex items-center gap-1.5 rounded-full border border-app-border px-3 py-1.5 text-[11px] text-app-muted hover:text-app-text"
+          >
+            <Palette className="h-3.5 w-3.5" /> Theme
+          </Link>
+          <button
+            type="button"
+            onClick={() => setEditing((value) => !value)}
+            className="flex items-center gap-1.5 rounded-full border border-app-border px-3 py-1.5 text-[11px] text-app-muted hover:text-app-text"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" /> {editing ? "Close layout" : "Edit layout"}
+          </button>
+        </div>
       </div>
 
       {editing && <LayoutEditor onDone={() => setEditing(false)} />}

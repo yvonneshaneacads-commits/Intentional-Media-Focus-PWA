@@ -169,7 +169,7 @@ export function PlaybackGateProvider({ children }: { children: ReactNode }) {
             <span className="font-mono text-app-text">
               {impact.xp >= 0 ? `+${impact.xp}` : impact.xp} XP
               {impact.hp !== 0 && (
-                <span className={impact.hp < 0 ? "ml-2 text-red-300" : "ml-2 text-app-accent"}>
+                <span className={impact.hp < 0 ? "ml-2 text-red-500" : "ml-2 text-app-accent"}>
                   {impact.hp > 0 ? `+${impact.hp}` : impact.hp} HP
                 </span>
               )}

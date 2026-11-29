@@ -246,6 +246,93 @@ export function adjustPalette(palette: ExtractedPalette, adjustments: PaletteAdj
   };
 }
 
+
+/* ------------------------------- custom themes ----------------------------- */
+
+export type PaletteInput = {
+  /** Page background. Hue and saturation tint the whole surface scale. */
+  background: string;
+  /** Highest-chroma accent (buttons, active states). */
+  accent: string;
+  /** Optional second accent; defaults to a neighbouring hue. */
+  secondary?: string;
+  isDark: boolean;
+};
+
+/**
+ * Builds the full token set from two user-chosen colours. Backgrounds are
+ * softened, accents are pushed into a usable lightness band, and ink colours
+ * are contrast-checked, so manual theming cannot produce unreadable text.
+ */
+export function derivePalette({ background, accent, secondary, isDark }: PaletteInput): ExtractedPalette {
+  const bg = rgbToHsl(hexToRgb(background));
+  const accentHsl = rgbToHsl(hexToRgb(accent));
+  const secondaryHsl = secondary
+    ? rgbToHsl(hexToRgb(secondary))
+    : { h: (accentHsl.h + 42) % 360, s: Math.max(0.25, accentHsl.s * 0.75), l: accentHsl.l };
+
+  if (isDark) {
+    const baseL = clamp(bg.l, 0.025, 0.16);
+    const bgMain = hslToHex(bg.h, clamp(bg.s, 0.02, 0.28), baseL);
+    const bgSurface = hslToHex(bg.h, clamp(bg.s * 0.9, 0.03, 0.24), clamp(baseL + 0.03, 0.05, 0.19));
+    const bgElevated = hslToHex(bg.h, clamp(bg.s * 0.8, 0.03, 0.22), clamp(baseL + 0.07, 0.08, 0.25));
+    const accentPrimary = hslToHex(accentHsl.h, clamp(accentHsl.s, 0.45, 1), clamp(accentHsl.l, 0.48, 0.68));
+    const accentSecondary = hslToHex(secondaryHsl.h, clamp(secondaryHsl.s, 0.3, 0.85), clamp(secondaryHsl.l, 0.45, 0.72));
+    return {
+      bgMain,
+      bgSurface,
+      bgElevated,
+      accentPrimary,
+      accentSecondary,
+      textPrimary: ensureContrast("#f7f9f8", bgMain, 7),
+      textMuted: ensureContrast("#a7b1b6", bgMain, 4.5),
+      isDark: true,
+    };
+  }
+
+  const baseL = clamp(bg.l, 0.9, 0.985);
+  const bgMain = hslToHex(bg.h, clamp(bg.s, 0.02, 0.2), baseL);
+  const bgSurface = hslToHex(bg.h, clamp(bg.s * 0.8, 0.02, 0.16), clamp(baseL + 0.02, 0.94, 1));
+  const bgElevated = hslToHex(bg.h, clamp(bg.s, 0.03, 0.2), clamp(baseL - 0.045, 0.86, 0.96));
+  const accentPrimary = hslToHex(accentHsl.h, clamp(accentHsl.s, 0.45, 1), clamp(accentHsl.l, 0.3, 0.46));
+  const accentSecondary = hslToHex(secondaryHsl.h, clamp(secondaryHsl.s, 0.3, 0.85), clamp(secondaryHsl.l, 0.32, 0.5));
+  return {
+    bgMain,
+    bgSurface,
+    bgElevated,
+    accentPrimary,
+    accentSecondary,
+    textPrimary: ensureContrast("#0f1720", bgMain, 7),
+    textMuted: ensureContrast("#4b5563", bgMain, 4.5),
+    isDark: false,
+  };
+}
+
+export type ThemePreset = {
+  id: string;
+  name: string;
+  hint: string;
+  input: PaletteInput;
+  palette: ExtractedPalette;
+};
+
+function preset(id: string, name: string, hint: string, input: PaletteInput): ThemePreset {
+  return { id, name, hint, input, palette: derivePalette(input) };
+}
+
+/**
+ * Starting points, not themes to lock you in: every preset can be edited by
+ * changing its base and accent colours.
+ */
+export const THEME_PRESETS: ThemePreset[] = [
+  preset("ink", "Deep Ink", "Dark · mint", { background: "#0b0d10", accent: "#4ade9a", secondary: "#f2b95c", isDark: true }),
+  preset("parchment", "Parchment", "Light · amber", { background: "#f4efe4", accent: "#b45309", secondary: "#0f766e", isDark: false }),
+  preset("slate", "Slate & Sky", "Light · blue", { background: "#eef2f7", accent: "#2563eb", secondary: "#7c3aed", isDark: false }),
+  preset("plum", "Plum Noir", "Dark · violet", { background: "#150f1d", accent: "#c084fc", secondary: "#f0abfc", isDark: true }),
+  preset("forest", "Forest", "Dark · teal", { background: "#0b1712", accent: "#5eead4", secondary: "#facc15", isDark: true }),
+  preset("midnight", "Midnight Amber", "Dark · amber", { background: "#0c1220", accent: "#fbbf24", secondary: "#60a5fa", isDark: true }),
+];
+
 export const DEFAULT_PALETTE: ExtractedPalette = {
   bgMain: "#0b0d10",
   bgSurface: "#11151b",
@@ -278,6 +365,7 @@ export function paletteCssVars(palette: ExtractedPalette): Record<string, string
     "--app-elevated": palette.bgElevated,
     "--app-border": border,
     "--app-accent": palette.accentPrimary,
+    "--app-accent-ink": contrastOnAccent,
     "--app-accent-2": palette.accentSecondary,
     "--app-accent-soft": rgba(palette.accentPrimary, palette.isDark ? 0.14 : 0.12),
     "--app-accent-line": rgba(palette.accentPrimary, palette.isDark ? 0.36 : 0.3),

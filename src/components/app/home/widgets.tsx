@@ -102,7 +102,7 @@ export function TodayScheduleWidget() {
                       <button
                         type="button"
                         onClick={() => startBlock(block)}
-                        className="flex items-center gap-1 rounded-full bg-app-accent px-3 py-1.5 text-[11px] font-medium text-black"
+                        className="flex items-center gap-1 rounded-full bg-app-accent px-3 py-1.5 text-[11px] font-medium text-app-accentInk"
                       >
                         <Play className="h-3 w-3" fill="currentColor" /> Start
                       </button>
@@ -367,7 +367,7 @@ export function LayoutEditor({ onDone }: { onDone: () => void }) {
           <p className="eyebrow">Edit layout</p>
           <p className="mt-1 text-xs text-app-muted">Order and visibility save instantly on this device.</p>
         </div>
-        <button type="button" onClick={onDone} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-black">
+        <button type="button" onClick={onDone} className="rounded-full bg-app-accent px-3 py-1.5 text-xs font-medium text-app-accentInk">
           Done
         </button>
       </div>
@@ -383,7 +383,7 @@ export function LayoutEditor({ onDone }: { onDone: () => void }) {
                 aria-pressed={included}
                 className={cn(
                   "grid h-5 w-5 place-items-center rounded border text-[10px]",
-                  included ? "border-app-accent bg-app-accent text-black" : "border-app-border text-transparent",
+                  included ? "border-app-accent bg-app-accent text-app-accentInk" : "border-app-border text-transparent",
                 )}
                 aria-label={`${included ? "Hide" : "Show"} ${WIDGET_LABELS[widget]}`}
               >
