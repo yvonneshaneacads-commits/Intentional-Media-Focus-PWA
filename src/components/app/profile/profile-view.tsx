@@ -48,6 +48,7 @@ export function ProfileView() {
   const summary = useCharacterSummary();
   const iconInput = useRef<HTMLInputElement>(null);
   const bannerInput = useRef<HTMLInputElement>(null);
+  const companionInput = useRef<HTMLInputElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -94,6 +95,19 @@ export function ProfileView() {
       await applyImagePalette(dataUrl, "banner");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "That image could not be used.");
+      setBusy(null);
+    }
+  };
+
+  const applyCompanion = async (file: File) => {
+    setBusy("companion");
+    try {
+      const dataUrl = await toCompressedDataUrl(file, 512);
+      patchTheme({ customCompanionDataUrl: dataUrl, companionMode: "image" });
+      toast.success("Your image is the companion now — it floats and breathes with your mood.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "That image could not be used.");
+    } finally {
       setBusy(null);
     }
   };
@@ -270,6 +284,90 @@ export function ProfileView() {
               Your image is pinned to the companion and used as its notification badge, and its colours seed the theme. The app mark itself stays as it is.
             </p>
           </div>
+        </section>
+
+        {/* ------------------------------- companion ------------------------------ */}
+        <section className="surface-card rounded-3xl p-4 md:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="eyebrow">Companion</h2>
+              <p className="mt-1 max-w-lg text-[11px] leading-relaxed text-app-muted">
+                Keep the drawn chibi, or upload your own image. Either way it floats, breathes and glows with your mood on the dashboard, schedule header and mini player.
+              </p>
+            </div>
+            <div className="flex gap-1 rounded-full border border-app-border p-0.5">
+              {(["chibi", "image"] as const).map((mode) => {
+                const disabled = mode === "image" && !state.theme.customCompanionDataUrl;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={state.theme.companionMode === mode}
+                    onClick={() => patchTheme({ companionMode: mode })}
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-[11px]",
+                      state.theme.companionMode === mode ? "bg-app-accentSoft text-app-accent" : "text-app-muted",
+                      disabled && "opacity-40",
+                    )}
+                  >
+                    {mode === "chibi" ? "Chibi" : "My image"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <div className="rounded-2xl border border-app-border bg-app-bg p-1">
+              <CharacterSvg
+                mood={summary.mood}
+                size={136}
+                avatarUrl={state.theme.customIconDataUrl}
+                companionImage={summary.companionImage}
+              />
+            </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => companionInput.current?.click()}
+                  className="rounded-full bg-app-accent px-3 py-1.5 text-[11px] font-medium text-app-accentInk"
+                >
+                  {state.theme.customCompanionDataUrl ? "Replace companion image" : "Upload companion image"}
+                </button>
+                {state.theme.customCompanionDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => patchTheme({ customCompanionDataUrl: null, companionMode: "chibi" })}
+                    className="rounded-full border border-app-border px-3 py-1.5 text-[11px] text-app-muted hover:text-app-text"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] leading-relaxed text-app-muted">
+                {busy === "companion"
+                  ? "Reading image…"
+                  : "PNG with a transparent background looks best. Images are resized to 512 px, stored locally and never uploaded."}
+              </p>
+              <p className="text-[10px] text-app-muted">
+                Animation: gentle float, breathing scale, mood-coloured glow and sparkles.
+              </p>
+            </div>
+          </div>
+
+          <input
+            ref={companionInput}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void applyCompanion(file);
+              event.target.value = "";
+            }}
+          />
         </section>
 
         {/* -------------------------------- theme -------------------------------- */}

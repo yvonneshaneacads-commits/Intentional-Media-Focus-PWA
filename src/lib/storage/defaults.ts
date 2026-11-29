@@ -19,6 +19,8 @@ export function defaultTheme(): ThemeAndProfileConfig {
     focusArcBadge: "Deep Work Arc",
     customIconDataUrl: null,
     customBannerDataUrl: null,
+    companionMode: "chibi",
+    customCompanionDataUrl: null,
     customBannerGradient: "linear-gradient(120deg, #0f1c18 0%, #16232b 45%, #1d1a12 100%)",
     extractedPalette: { ...DEFAULT_PALETTE },
     paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0 },

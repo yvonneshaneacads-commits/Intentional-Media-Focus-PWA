@@ -16,7 +16,7 @@ export function CharacterCard({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <Link href="/profile" className="flex items-center gap-3 rounded-2xl border border-app-border bg-app-surface p-3">
-        <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} size={48} />
+        <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} companionImage={summary.companionImage} size={48} />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{character.name}</p>
           <p className="text-[11px] text-app-muted">Lv {character.level} · {copy.label}</p>
@@ -30,7 +30,7 @@ export function CharacterCard({ compact = false }: { compact?: boolean }) {
       <div className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[var(--app-glow)] blur-3xl" aria-hidden />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="mx-auto shrink-0 sm:mx-0">
-          <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} size={132} />
+          <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} companionImage={summary.companionImage} size={132} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +119,7 @@ export function CompanionChip({ className }: { className?: string }) {
       className={cn("flex items-center gap-2 rounded-full border border-app-border bg-app-surface px-2 py-1 pr-3", className)}
       aria-label={`${summary.character.name}, ${MOOD_COPY[summary.mood].label}`}
     >
-      <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} size={26} />
+      <CharacterSvg mood={summary.mood} avatarUrl={state.theme.customIconDataUrl} companionImage={summary.companionImage} size={26} />
       <span className="text-[11px] text-app-muted">
         {summary.character.name} · <span className={MOOD_COPY[summary.mood].tone}>{MOOD_COPY[summary.mood].label}</span>
       </span>

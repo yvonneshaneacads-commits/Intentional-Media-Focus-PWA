@@ -204,3 +204,18 @@ body {
   transform-box: fill-box;
   transform-origin: center;
 }
+
+@keyframes companion-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+.companion-breathe {
+  animation: companion-breathe 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.companion-sticker {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.33));
+}

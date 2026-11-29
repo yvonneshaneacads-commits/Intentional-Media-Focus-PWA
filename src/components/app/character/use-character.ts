@@ -18,8 +18,10 @@ export function useCharacterSummary() {
     100,
     Math.round((state.character.currentXP / Math.max(1, state.character.xpToNextLevel)) * 100),
   );
+  const companionImage = state.theme.companionMode === "image" ? state.theme.customCompanionDataUrl : null;
   return {
     character: state.character,
+    companionImage,
     totals,
     ratio,
     scheduleRate,

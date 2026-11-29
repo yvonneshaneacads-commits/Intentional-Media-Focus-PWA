@@ -33,6 +33,7 @@ export function migrateState(raw: unknown): { state: AppState | null; error: str
     character: { ...defaultCharacter(), ...(input.character ?? {}) },
     theme: {
       ...theme,
+      companionMode: theme.companionMode === "image" && theme.customCompanionDataUrl ? "image" : "chibi",
       extractedPalette: { ...DEFAULT_PALETTE, ...(theme.extractedPalette ?? {}) },
       paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0, ...(theme.paletteAdjustments ?? {}) },
       visibleWidgets: widgets.length ? widgets : base.theme.visibleWidgets,

@@ -35,6 +35,8 @@ test("older partial payloads are normalised instead of crashing", () => {
   assert.ok(result.state);
   assert.equal(result.state?.theme.visibleWidgets.length, 6);
   assert.equal(result.state?.character.level, 1);
+  assert.equal(result.state?.theme.companionMode, "chibi");
+  assert.equal(result.state?.theme.customCompanionDataUrl, null);
   assert.deepEqual(result.state?.session.queue, []);
 });
 
@@ -46,4 +48,8 @@ test("clearing keeps identity and theme but drops the vault", () => {
   assert.equal(cleared.theme.displayName, demo.theme.displayName);
   assert.equal(cleared.settings.seededDemo, false);
   assert.equal(emptyState().media.length, 0);
+  const custom = { ...demoState(), theme: { ...demoState().theme, companionMode: "image" as const, customCompanionDataUrl: "data:image/png;base64,xx" } };
+  const migrated = migrateState(custom);
+  assert.equal(migrated.state?.theme.companionMode, "image");
+  assert.equal(migrated.state?.theme.customCompanionDataUrl, "data:image/png;base64,xx");
 });

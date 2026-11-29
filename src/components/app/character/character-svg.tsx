@@ -20,22 +20,100 @@ const ART = {
  * and hand-drawn doodles floating around it. Colours are fixed so the
  * character reads the same on light and dark themes, like a sticker.
  */
+const MOOD_GLOW: Record<CharacterMood, string> = {
+  ascendant: "var(--app-accent)",
+  steady: "var(--app-accent-2)",
+  foggy: "#9aa3ad",
+};
+
+const MOOD_SPARKS: Record<CharacterMood, Array<{ x: number; y: number; s: number; color: string }>> = {
+  ascendant: [
+    { x: 162, y: 52, s: 1, color: "#f2c14e" },
+    { x: 30, y: 74, s: 0.8, color: "var(--app-accent)" },
+    { x: 154, y: 154, s: 0.65, color: "var(--app-accent-2)" },
+  ],
+  steady: [{ x: 160, y: 62, s: 0.85, color: "#f2c14e" }],
+  foggy: [],
+};
+
+function Spark({ x, y, s, color, delay }: { x: number; y: number; s: number; color: string; delay: number }) {
+  // The CSS scale animation owns the transform property, so positioning lives
+  // in wrapper groups instead of a transform attribute on the animated node.
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g transform={`scale(${s})`}>
+        <g className="companion-spark" style={{ animationDelay: `${delay}s` }}>
+          <path d="M0-14 3.6-4 14 0 3.6 4 0 14-3.6 4-14 0-3.6-4Z" fill={color} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
 export function CharacterSvg({
   mood,
   avatarUrl,
+  companionImage,
   size = 168,
   dimmed = false,
 }: {
   mood: CharacterMood;
   avatarUrl?: string | null;
+  /** When set (and companion mode is "image"), this image becomes the companion. */
+  companionImage?: string | null;
   size?: number;
   dimmed?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const haloId = `companion-halo-${uid}`;
   const clipId = `companion-avatar-${uid}`;
+  const glowId = `companion-glow-${uid}`;
   const happy = mood === "ascendant";
   const sleepy = mood === "foggy";
+  const uploaded = companionImage?.trim() ? companionImage : null;
+
+  if (uploaded) {
+    const sparks = MOOD_SPARKS[mood];
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 200 200"
+        role="img"
+        aria-label={`Companion looking ${mood}`}
+        className={cn("overflow-visible", dimmed && "opacity-70")}
+      >
+        <defs>
+          <radialGradient id={glowId} cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stopColor={MOOD_GLOW[mood]} stopOpacity={happy ? 0.5 : sleepy ? 0.22 : 0.32} />
+            <stop offset="68%" stopColor={MOOD_GLOW[mood]} stopOpacity="0.1" />
+            <stop offset="100%" stopColor={MOOD_GLOW[mood]} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <circle cx="100" cy="100" r="90" fill={`url(#${glowId})`} className="companion-pulse" />
+        <ellipse cx="100" cy="185" rx="34" ry="5" fill="#000" opacity="0.2" className="companion-shadow" />
+
+        <g className={cn("companion-float", sleepy && "companion-slow")}>
+          <g className="companion-breathe">
+            <image
+              href={uploaded}
+              x="22"
+              y="16"
+              width="156"
+              height="156"
+              preserveAspectRatio="xMidYMid meet"
+              className="companion-sticker"
+            />
+          </g>
+        </g>
+
+        {sparks.map((spark, index) => (
+          <Spark key={index} x={spark.x} y={spark.y} s={spark.s} color={spark.color} delay={index * 0.9} />
+        ))}
+      </svg>
+    );
+  }
 
   return (
     <svg

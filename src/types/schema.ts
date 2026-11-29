@@ -137,6 +137,9 @@ export interface ThemeAndProfileConfig {
   focusArcBadge: string;
   customIconDataUrl: string | null;
   customBannerDataUrl: string | null;
+  /** "chibi" uses the drawn character; "image" uses `customCompanionDataUrl`. */
+  companionMode: "chibi" | "image";
+  customCompanionDataUrl: string | null;
   customBannerGradient: string;
   extractedPalette: ExtractedPalette;
   paletteAdjustments: PaletteAdjustments;

@@ -9,6 +9,7 @@ Everything runs in the browser. There is no account, no server and no API key to
 ## What's inside
 
 - **Dashboard** — editable widget layout, profile banner, streak, today's blocks, pinned playlists, channel strip, 7-day ratio chart and merit log.
+- **Companion** — a drawn crayon chibi or your own uploaded image, animated with a float, breathing scale, mood-coloured glow and sparkles.
 - **Library** — nested playlist folders with colour/emoji, pinning, intent/format/status filters, folder looping and a multi-select queue builder.
 - **Channels** — your curated catalog with notes, tags and saved videos; the public Atom feed is attempted with a clear CORS status, and quick-add always works.
 - **Schedule** — daily timeline (04:00–23:00), weekly grid and monthly overview; one-off or weekly blocks with a focus objective, reminder lead time and `.ics` export.
