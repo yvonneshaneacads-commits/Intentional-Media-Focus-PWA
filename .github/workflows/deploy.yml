@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,13 @@ jobs:
           ENTER_SITE_ENV: production
           GH_PAGES_BASE_PATH: ${{ github.event.repository.name == format('{0}.github.io', github.repository_owner) && '/' || format('/{0}', github.event.repository.name) }}
         run: pnpm build:pages
+
+      # Fails with a readable message instead of publishing an empty site.
+      - name: Verify exported app
+        run: |
+          test -f dist/index.html || { echo "Static export missing dist/index.html"; exit 1; }
+          test -f dist/sw.js || { echo "Service worker missing from dist"; exit 1; }
+          test -f dist/manifest.webmanifest || { echo "Web manifest missing from dist"; exit 1; }
 
       - name: Disable Jekyll processing
         run: touch dist/.nojekyll
