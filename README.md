@@ -16,7 +16,7 @@ Everything runs in the browser. There is no account, no server and no API key to
 - **Player** — `youtube-nocookie` embed with no feed/suggestions/comments, custom controls, single-video and queue loops, shuffle, speed presets, sleep timer, Media Session lock-screen controls and a best-effort screen-off audio mode.
 - **Merit system** — growth/neutral/junk watch minutes drive XP, HP, attributes and streaks; scheduled completions award +50 XP when you watch 80% in-window.
 - **Theme engine** — the theme is built from the image you upload: its dominant tone becomes the background scale, its strongest colour the accent, and text ink is contrast-checked. You can also choose from seven presets (light and dark), flip light/dark, set your own base, accent and second accent, or fine-tune saturation and surface brightness; the panel shows the live contrast ratio (WCAG AA/AAA).
-- **Banner & typography** — the home banner is editable directly from the dashboard, its gradient derives from the active theme, and the interface font (sans/mono/serif) and size (compact/default/large) are selectable.
+- **Banner & typography** — the banner is edited in Profile settings (upload, remove, gradient), its gradient derives from the active theme, and the interface font (sans/mono/serif) and size (compact/default/large) are selectable.
 - **PWA** — app mark, web manifest, maskable icons, offline shell via a service worker registered relative to its own scope, plus install guidance.
 
 ## Local development

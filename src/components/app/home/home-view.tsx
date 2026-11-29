@@ -1,17 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ImagePlus, LayoutGrid, Palette, Plus, Sparkles, X } from "lucide-react";
-import { toast } from "sonner";
+import { LayoutGrid, Palette, Plus, Sparkles } from "lucide-react";
 import { useAppState } from "@/hooks/use-app-state";
 import { useMounted, useNow } from "@/hooks/use-clock";
 import { useCharacterSummary } from "@/components/app/character/use-character";
 import { LayoutEditor, WIDGET_COMPONENTS } from "@/components/app/home/widgets";
 import { AddMediaDialog } from "@/components/app/dialogs/media-dialogs";
 import type { WidgetKey } from "@/types/schema";
-import { patchTheme } from "@/lib/store/actions";
-import { adjustPalette, bannerGradient, extractPaletteFromImage, toCompressedDataUrl } from "@/lib/theme/palette";
+import { adjustPalette, bannerGradient } from "@/lib/theme/palette";
 
 const FULL_WIDTH: WidgetKey[] = ["character", "todaySchedule"];
 
@@ -22,28 +20,8 @@ export function HomeView() {
   const summary = useCharacterSummary();
   const [editing, setEditing] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
-  const [bannerBusy, setBannerBusy] = useState(false);
-  const bannerInput = useRef<HTMLInputElement>(null);
 
   const palette = adjustPalette(state.theme.extractedPalette, state.theme.paletteAdjustments);
-
-  const changeBanner = async (file: File) => {
-    setBannerBusy(true);
-    try {
-      const dataUrl = await toCompressedDataUrl(file, 1024);
-      const extracted = await extractPaletteFromImage(dataUrl);
-      patchTheme({
-        customBannerDataUrl: dataUrl,
-        extractedPalette: extracted,
-        paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0 },
-      });
-      toast.success("Banner updated. Its colours now drive the theme.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "That image could not be used.");
-    } finally {
-      setBannerBusy(false);
-    }
-  };
 
   const hour = now?.getHours() ?? 9;
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -60,44 +38,6 @@ export function HomeView() {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--app-bg)] via-[var(--app-bg)]/55 to-transparent" />
 
-        <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => bannerInput.current?.click()}
-            className="flex items-center gap-1 rounded-full border border-app-border bg-[var(--app-bg)]/70 px-2.5 py-1 text-[11px] text-app-text backdrop-blur"
-          >
-            <ImagePlus className="h-3 w-3" /> {bannerBusy ? "Working…" : "Edit banner"}
-          </button>
-          {state.theme.customBannerDataUrl && (
-            <button
-              type="button"
-              onClick={() => patchTheme({ customBannerDataUrl: null })}
-              aria-label="Remove banner image"
-              className="grid h-7 w-7 place-items-center rounded-full border border-app-border bg-[var(--app-bg)]/70 text-app-muted backdrop-blur hover:text-app-text"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-          <Link
-            href="/profile#identity"
-            aria-label="Banner colours and gradient settings"
-            className="grid h-7 w-7 place-items-center rounded-full border border-app-border bg-[var(--app-bg)]/70 text-app-muted backdrop-blur hover:text-app-text"
-          >
-            <Palette className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        <input
-          ref={bannerInput}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void changeBanner(file);
-            event.target.value = "";
-          }}
-        />
         <div className="relative px-4 pb-4 pt-8 md:px-6 md:pb-6 md:pt-12">
           <p className="eyebrow">{now ? now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "Today"}</p>
           <h1 className="mt-1.5 text-balance text-2xl font-semibold tracking-tight md:text-4xl">
