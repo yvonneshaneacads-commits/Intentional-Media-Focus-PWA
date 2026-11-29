@@ -402,6 +402,42 @@ export function paletteCssVars(palette: ExtractedPalette): Record<string, string
   };
 }
 
+/* ------------------------------- banner styles ----------------------------- */
+
+export type BannerStyleId = "theme" | "accent" | "dusk" | "paper";
+
+export const BANNER_STYLES: Array<{ id: BannerStyleId; label: string }> = [
+  { id: "theme", label: "Theme wash" },
+  { id: "accent", label: "Accent glow" },
+  { id: "dusk", label: "Dusk" },
+  { id: "paper", label: "Paper" },
+];
+
+function toRgba(hex: string, alpha: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
+}
+
+/**
+ * Banner background derived from the live palette, so it follows the theme
+ * instead of being one fixed dark gradient. A stored custom CSS gradient is
+ * still honoured.
+ */
+export function bannerGradient(palette: ExtractedPalette, style: string | null | undefined): string {
+  if (style && style.includes("gradient(")) return style;
+  switch (style as BannerStyleId) {
+    case "accent":
+      return `radial-gradient(130% 120% at 18% 0%, ${toRgba(palette.accentPrimary, 0.42)} 0%, ${palette.bgSurface} 55%, ${palette.bgMain} 100%)`;
+    case "dusk":
+      return `linear-gradient(130deg, ${palette.bgMain} 0%, ${toRgba(palette.accentSecondary, 0.28)} 55%, ${toRgba(palette.accentPrimary, 0.34)} 100%)`;
+    case "paper":
+      return `linear-gradient(120deg, ${palette.bgSurface} 0%, ${palette.bgElevated} 60%, ${toRgba(palette.accentPrimary, 0.18)} 100%)`;
+    case "theme":
+    default:
+      return `linear-gradient(125deg, ${palette.bgElevated} 0%, ${palette.bgSurface} 45%, ${palette.bgMain} 100%)`;
+  }
+}
+
 /** Runs the browser-only part (canvas sampling) on an uploaded image data URL. */
 export async function extractPaletteFromImage(dataUrl: string): Promise<ExtractedPalette> {
   const image = await loadImage(dataUrl);

@@ -14,6 +14,16 @@ export function applyThemeToDocument(theme: ThemeAndProfileConfig): void {
   }
   root.style.colorScheme = palette.isDark ? "dark" : "light";
 
+  const families: Record<string, string> = {
+    sans: 'var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif',
+    mono: 'var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace',
+    serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
+  };
+  if (document.body) {
+    document.body.style.fontFamily = families[theme.fontFamily] ?? families.sans;
+  }
+  root.style.fontSize = theme.fontScale === "compact" ? "15px" : theme.fontScale === "large" ? "18px" : "16px";
+
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", palette.bgMain);
   else {

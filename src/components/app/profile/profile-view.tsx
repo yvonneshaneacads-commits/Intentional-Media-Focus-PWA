@@ -19,8 +19,10 @@ import {
   resetTheme,
 } from "@/lib/store/actions";
 import {
+  BANNER_STYLES,
   THEME_PRESETS,
   adjustPalette,
+  bannerGradient,
   contrastRatio,
   derivePalette,
   extractPaletteFromImage,
@@ -35,13 +37,6 @@ import { toast } from "sonner";
 
 const field = "w-full rounded-lg border border-app-border bg-app-bg px-2.5 py-2 text-sm text-app-text outline-none focus:border-app-accentLine";
 const label = "text-[11px] uppercase tracking-wider text-app-muted";
-
-const GRADIENTS = [
-  "linear-gradient(120deg, #0f1c18 0%, #16232b 45%, #1d1a12 100%)",
-  "linear-gradient(120deg, #1b1225 0%, #22162e 45%, #121a24 100%)",
-  "linear-gradient(120deg, #241a10 0%, #2a2118 50%, #101a18 100%)",
-  "linear-gradient(120deg, #101a24 0%, #14202b 50%, #101c18 100%)",
-];
 
 export function ProfileView() {
   const state = useAppState();
@@ -155,13 +150,13 @@ export function ProfileView() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* ------------------------------- identity ------------------------------- */}
-        <section className="surface-card overflow-hidden rounded-3xl md:col-span-2">
+        <section id="identity" className="surface-card scroll-mt-20 overflow-hidden rounded-3xl md:col-span-2">
           <div className="relative h-32">
             {state.theme.customBannerDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={state.theme.customBannerDataUrl} alt="" className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full" style={{ background: state.theme.customBannerGradient }} />
+              <div className="h-full w-full" style={{ background: bannerGradient(palette, state.theme.customBannerGradient) }} />
             )}
             <div className="absolute bottom-2 right-2 flex gap-1.5">
               <button
@@ -265,23 +260,28 @@ export function ProfileView() {
                 />
               </label>
               <div className="space-y-1">
-                <span className={label}>Banner gradient</span>
+                <span className={label}>Banner gradient (follows the theme)</span>
                 <div className="flex gap-1.5">
-                  {GRADIENTS.map((gradient) => (
+                  {BANNER_STYLES.map((style) => (
                     <button
-                      key={gradient}
+                      key={style.id}
                       type="button"
-                      aria-label="Use gradient"
-                      onClick={() => patchTheme({ customBannerGradient: gradient, customBannerDataUrl: null })}
-                      className="h-8 flex-1 rounded-lg border border-app-border"
-                      style={{ background: gradient }}
+                      aria-label={style.label}
+                      title={style.label}
+                      aria-pressed={state.theme.customBannerGradient === style.id}
+                      onClick={() => patchTheme({ customBannerGradient: style.id, customBannerDataUrl: null })}
+                      className={cn(
+                        "h-8 flex-1 rounded-lg border",
+                        state.theme.customBannerGradient === style.id ? "border-app-accentLine" : "border-app-border",
+                      )}
+                      style={{ background: bannerGradient(palette, style.id) }}
                     />
                   ))}
                 </div>
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-app-muted">
-              Your image is pinned to the companion and used as its notification badge, and its colours seed the theme. The app mark itself stays as it is.
+              Your image becomes the drawn companion’s face and the notification badge (a dedicated companion image overrides it), and its colours seed the theme. The app mark itself stays as it is.
             </p>
           </div>
         </section>
@@ -292,11 +292,11 @@ export function ProfileView() {
             <div>
               <h2 className="eyebrow">Companion</h2>
               <p className="mt-1 max-w-lg text-[11px] leading-relaxed text-app-muted">
-                Keep the drawn chibi, or upload your own image. Either way it floats, breathes and glows with your mood on the dashboard, schedule header and mini player.
+                Keep the drawn companion, or upload your own image. Either way it floats, breathes and glows with your mood on the dashboard, schedule header and mini player.
               </p>
             </div>
             <div className="flex gap-1 rounded-full border border-app-border p-0.5">
-              {(["chibi", "image"] as const).map((mode) => {
+              {(["drawn", "image"] as const).map((mode) => {
                 const disabled = mode === "image" && !state.theme.customCompanionDataUrl;
                 return (
                   <button
@@ -311,7 +311,7 @@ export function ProfileView() {
                       disabled && "opacity-40",
                     )}
                   >
-                    {mode === "chibi" ? "Chibi" : "My image"}
+                    {mode === "drawn" ? "Drawn" : "My image"}
                   </button>
                 );
               })}
@@ -339,7 +339,7 @@ export function ProfileView() {
                 {state.theme.customCompanionDataUrl && (
                   <button
                     type="button"
-                    onClick={() => patchTheme({ customCompanionDataUrl: null, companionMode: "chibi" })}
+                    onClick={() => patchTheme({ customCompanionDataUrl: null, companionMode: "drawn" })}
                     className="rounded-full border border-app-border px-3 py-1.5 text-[11px] text-app-muted hover:text-app-text"
                   >
                     Remove
@@ -526,6 +526,58 @@ export function ProfileView() {
               <p className="mt-1 text-[10px] text-app-muted">
                 Any icon or banner you upload re-extracts the palette; the app mark stays as it is.
               </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className={label}>Interface font</span>
+              <div className="mt-1 grid grid-cols-3 gap-1">
+                {([
+                  { id: "sans", label: "Sans", css: 'var(--font-sans), system-ui, sans-serif' },
+                  { id: "mono", label: "Mono", css: 'var(--font-mono), ui-monospace, monospace' },
+                  { id: "serif", label: "Serif", css: 'Georgia, "Times New Roman", serif' },
+                ] as const).map((font) => (
+                  <button
+                    key={font.id}
+                    type="button"
+                    aria-pressed={state.theme.fontFamily === font.id}
+                    onClick={() => patchTheme({ fontFamily: font.id })}
+                    style={{ fontFamily: font.css }}
+                    className={cn(
+                      "rounded-lg border px-2 py-2 text-[11px]",
+                      state.theme.fontFamily === font.id
+                        ? "border-app-accentLine bg-app-accentSoft text-app-accent"
+                        : "border-app-border text-app-muted hover:text-app-text",
+                    )}
+                  >
+                    Aa · {font.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className={label}>Interface size</span>
+              <div className="mt-1 flex gap-1 rounded-xl border border-app-border p-1">
+                {([
+                  { id: "compact", label: "Compact" },
+                  { id: "default", label: "Default" },
+                  { id: "large", label: "Large" },
+                ] as const).map((size) => (
+                  <button
+                    key={size.id}
+                    type="button"
+                    aria-pressed={state.theme.fontScale === size.id}
+                    onClick={() => patchTheme({ fontScale: size.id })}
+                    className={cn(
+                      "flex-1 rounded-lg px-2 py-1.5 text-[11px]",
+                      state.theme.fontScale === size.id ? "bg-app-accentSoft text-app-accent" : "text-app-muted",
+                    )}
+                  >
+                    {size.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

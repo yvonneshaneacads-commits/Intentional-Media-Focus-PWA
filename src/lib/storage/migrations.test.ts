@@ -35,7 +35,10 @@ test("older partial payloads are normalised instead of crashing", () => {
   assert.ok(result.state);
   assert.equal(result.state?.theme.visibleWidgets.length, 6);
   assert.equal(result.state?.character.level, 1);
-  assert.equal(result.state?.theme.companionMode, "chibi");
+  assert.equal(result.state?.theme.companionMode, "drawn");
+  assert.equal(result.state?.theme.fontFamily, "sans");
+  assert.equal(result.state?.theme.fontScale, "default");
+  assert.equal(result.state?.theme.customBannerGradient, "theme");
   assert.equal(result.state?.theme.customCompanionDataUrl, null);
   assert.deepEqual(result.state?.session.queue, []);
 });

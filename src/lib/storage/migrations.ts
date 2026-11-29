@@ -33,7 +33,13 @@ export function migrateState(raw: unknown): { state: AppState | null; error: str
     character: { ...defaultCharacter(), ...(input.character ?? {}) },
     theme: {
       ...theme,
-      companionMode: theme.companionMode === "image" && theme.customCompanionDataUrl ? "image" : "chibi",
+      companionMode: theme.companionMode === "image" && theme.customCompanionDataUrl ? "image" : "drawn",
+      customBannerGradient:
+        typeof theme.customBannerGradient === "string" && !theme.customBannerGradient.includes("gradient(")
+          ? theme.customBannerGradient
+          : "theme",
+      fontFamily: ["sans", "mono", "serif"].includes(theme.fontFamily) ? theme.fontFamily : "sans",
+      fontScale: ["compact", "default", "large"].includes(theme.fontScale) ? theme.fontScale : "default",
       extractedPalette: { ...DEFAULT_PALETTE, ...(theme.extractedPalette ?? {}) },
       paletteAdjustments: { saturationMultiplier: 1, brightnessOffset: 0, ...(theme.paletteAdjustments ?? {}) },
       visibleWidgets: widgets.length ? widgets : base.theme.visibleWidgets,

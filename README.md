@@ -9,13 +9,14 @@ Everything runs in the browser. There is no account, no server and no API key to
 ## What's inside
 
 - **Dashboard** — editable widget layout, profile banner, streak, today's blocks, pinned playlists, channel strip, 7-day ratio chart and merit log.
-- **Companion** — a drawn crayon chibi or your own uploaded image, animated with a float, breathing scale, mood-coloured glow and sparkles.
+- **Companion** — the drawn companion or your own uploaded image, animated with a float, breathing scale, mood-coloured glow and sparkles.
 - **Library** — nested playlist folders with colour/emoji, pinning, intent/format/status filters, folder looping and a multi-select queue builder.
 - **Channels** — your curated catalog with notes, tags and saved videos; the public Atom feed is attempted with a clear CORS status, and quick-add always works.
 - **Schedule** — daily timeline (04:00–23:00), weekly grid and monthly overview; one-off or weekly blocks with a focus objective, reminder lead time and `.ics` export.
 - **Player** — `youtube-nocookie` embed with no feed/suggestions/comments, custom controls, single-video and queue loops, shuffle, speed presets, sleep timer, Media Session lock-screen controls and a best-effort screen-off audio mode.
 - **Merit system** — growth/neutral/junk watch minutes drive XP, HP, attributes and streaks; scheduled completions award +50 XP when you watch 80% in-window.
-- **Theme engine** — the theme is built from the image you upload: its dominant tone becomes the background scale, its strongest colour the accent, and text ink is contrast-checked. You can also choose one of seven presets (light and dark), flip light/dark, set your own base, accent and second accent, or fine-tune saturation and surface brightness; the panel shows the live contrast ratio (WCAG AA/AAA).
+- **Theme engine** — the theme is built from the image you upload: its dominant tone becomes the background scale, its strongest colour the accent, and text ink is contrast-checked. You can also choose from seven presets (light and dark), flip light/dark, set your own base, accent and second accent, or fine-tune saturation and surface brightness; the panel shows the live contrast ratio (WCAG AA/AAA).
+- **Banner & typography** — the home banner is editable directly from the dashboard, its gradient derives from the active theme, and the interface font (sans/mono/serif) and size (compact/default/large) are selectable.
 - **PWA** — app mark, web manifest, maskable icons, offline shell via a service worker registered relative to its own scope, plus install guidance.
 
 ## Local development

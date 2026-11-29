@@ -10,10 +10,13 @@ import {
   paletteCssVars,
   relativeLuminance,
   THEME_PRESETS,
+  BANNER_STYLES,
+  bannerGradient,
   derivePalette,
   rgbToHex,
   rgbToHsl,
 } from "./palette.ts";
+import { migrateState } from "../storage/migrations.ts";
 
 const lightPixels = Array.from({ length: 400 }, () => ({ r: 248, g: 236, b: 220 }));
 const neonPixels = [
@@ -101,4 +104,26 @@ test("switching mode from one base colour stays readable", () => {
   assert.equal(flipped.isDark, false);
   assert.ok(contrastRatio(flipped.textPrimary, flipped.bgMain) >= 7);
   assert.ok(contrastRatio(flipped.accentPrimary, flipped.bgMain) >= 3);
+});
+
+test("banner gradients derive from the live palette", () => {
+  const palette = derivePalette({ background: "#fbf3e6", accent: "#2f3a56", secondary: "#e2725b", isDark: false });
+  const rendered = BANNER_STYLES.map((style) => bannerGradient(palette, style.id));
+  assert.equal(new Set(rendered).size, BANNER_STYLES.length);
+  for (const value of rendered) {
+    assert.match(value, /gradient\(/);
+    assert.ok(!value.includes("#0f1c18"));
+  }
+  assert.ok(rendered[0].includes(palette.bgMain));
+  assert.equal(bannerGradient(palette, "linear-gradient(red, blue)"), "linear-gradient(red, blue)");
+});
+
+test("legacy fixed gradients migrate to the theme style", () => {
+  const legacy = {
+    version: 1,
+    theme: { customBannerGradient: "linear-gradient(120deg, #0f1c18 0%, #16232b 45%, #1d1a12 100%)", companionMode: "chibi" },
+  };
+  const result = migrateState(legacy);
+  assert.equal(result.state?.theme.customBannerGradient, "theme");
+  assert.equal(result.state?.theme.companionMode, "drawn");
 });
