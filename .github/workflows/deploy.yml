@@ -2,7 +2,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, master]
+    # `enter-main` is the branch Enter syncs to and the repo's default branch;
+    # `main`/`master` cover a repo renamed or re-created from a normal clone.
+    branches: [enter-main, main, master]
   workflow_dispatch:
 
 permissions:
